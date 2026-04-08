@@ -3,28 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HomeCare - Bidan Yunita S.Keb</title>
+    <title>HomeCare Pro - Bidan Yunita S.Keb</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 
     <style>
         .scrollbar-hide::-webkit-scrollbar { display: none; }
         input:focus, select:focus, textarea:focus { border-color: #f06292 !important; box-shadow: 0 0 0 4px rgba(240, 98, 146, 0.1); }
+        
+        /* Floating Animation */
         .float-btn { animation: bounce 2s infinite; }
         @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }
-        /* Style Modal Crop */
-        #modal-crop { background: rgba(0,0,0,0.8); }
-        .cropper-container { max-height: 400px !important; }
+
+        /* CUSTOMER SUPPORT WIDGET */
+        #chat-widget { transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); transform: translateY(100px); opacity: 0; }
+        #chat-widget.show { transform: translateY(0); opacity: 1; }
+        .typing-dot { width: 4px; height: 4px; @apply bg-slate-400 rounded-full inline-block; animation: typing 1.4s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+
+        .stat-card { @apply p-6 rounded-[2.5rem] shadow-xl text-white flex flex-col justify-between transition-all hover:scale-105 duration-300; }
+        .swiper-slide { background-position: center; background-size: cover; width: 300px; height: 300px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
     </style>
 </head>
 <body class="bg-white font-sans text-slate-800 scroll-smooth">
 
-    <a href="#booking-section" class="float-btn fixed bottom-6 right-6 z-[100] bg-pink-500 text-white w-16 h-16 rounded-full shadow-2xl flex items-center justify-center text-2xl border-4 border-white">
-        <i class="fas fa-calendar-plus"></i>
-    </a>
+    <div id="chat-widget" class="fixed bottom-6 right-6 z-[150] flex flex-col items-end gap-3 pointer-events-none">
+        <div id="chat-bubble" class="bg-white p-4 rounded-2xl shadow-2xl border border-pink-50 max-w-[250px] relative hidden pointer-events-auto">
+            <button onclick="closeChatWidget()" class="absolute -top-2 -right-2 bg-slate-800 text-white w-5 h-5 rounded-full text-[10px] flex items-center justify-center shadow-lg"><i class="fas fa-times"></i></button>
+            <div class="flex items-center gap-2 mb-2">
+                <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Admin Bidan Yunita</span>
+            </div>
+            <p class="text-xs font-bold text-slate-600 leading-relaxed">Halo Bunda! 😊 Ada yang bisa dibantu? Yuk konsultasi atau reservasi sekarang!</p>
+            <div class="mt-3 flex gap-2">
+                <a href="#booking-section" class="bg-pink-50 text-pink-600 text-[10px] font-black px-3 py-1.5 rounded-lg border border-pink-100 hover:bg-pink-500 hover:text-white transition uppercase">Reservasi</a>
+                <a id="wa-direct-link" href="#" target="_blank" class="bg-green-500 text-white text-[10px] font-black px-3 py-1.5 rounded-lg shadow-md hover:bg-green-600 transition uppercase italic">Tanya WA</a>
+            </div>
+        </div>
+        <div class="pointer-events-auto relative">
+            <div id="notif-badge" class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full z-10 hidden"></div>
+            <button onclick="toggleChatBubble()" class="float-btn bg-pink-500 text-white w-16 h-16 rounded-full shadow-2xl flex items-center justify-center text-3xl border-4 border-white transition-all active:scale-90">
+                <i class="fas fa-headset"></i>
+            </button>
+        </div>
+    </div>
 
     <div id="view-pasien" class="block">
         <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-pink-100 shadow-sm">
@@ -37,50 +66,60 @@
             </div>
         </nav>
 
-        <section id="profil" class="bg-[#fceef3] py-16 lg:py-24 relative overflow-hidden text-center md:text-left">
-            <div class="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center relative z-10">
+        <section id="profil" class="bg-[#fceef3] py-16 lg:py-24 text-center md:text-left">
+            <div class="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
                 <div class="space-y-6">
-                    <span class="bg-pink-500 text-white text-[10px] font-black px-4 py-2 rounded-full shadow-lg uppercase italic tracking-widest leading-none">Satu Langkah Menuju Sehat Bersama Kami</span>
-                    <h2 class="text-5xl font-black leading-tight text-slate-900 uppercase italic">Bidan Yunita, <span class="text-pink-500 font-normal">S.Keb</span></h2>
-                    <p class="text-lg text-slate-500 leading-relaxed font-medium italic underline decoration-pink-100 decoration-2">Kepuasan dan kesembuhan pasien adalah energi kami untuk terus berbenah. Terima kasih telah membiarkan kami menjadi bagian dari perjalanan kesehatan Anda. Semoga hari ini menjadi awal pemulihan yang lebih baik. 🩺 <br> <span class="text-pink-600 font-bold not-italic"><i class="fas fa-map-marker-alt mr-1"></i> <span id="display-bidan-address">Memuat alamat...</span></span></p>
+                    <span class="bg-pink-500 text-white text-[10px] font-black px-4 py-2 rounded-full shadow-lg uppercase italic tracking-widest">Satu Langkah Menuju Sehat</span>
+                    <h2 class="text-5xl font-black leading-tight text-slate-900 uppercase italic">Bidan Yunita, <span class="text-pink-500 font-normal text-4xl">S.Keb</span></h2>
+                    <p id="display-bidan-address" class="text-sm font-black text-pink-600 uppercase tracking-widest italic italic">Memuat alamat...</p>
+                    <p class="text-lg text-slate-500 leading-relaxed font-medium italic">Kepuasan dan kesembuhan pasien adalah energi kami untuk terus berbenah. Terima kasih telah membiarkan kami menjadi bagian dari perjalanan kesehatan Anda. Semoga hari ini menjadi awal pemulihan yang lebih baik. 🩺</p>
                 </div>
                 <div class="flex justify-center md:justify-end">
-                    <img id="display-bidan-photo" src="https://i.pinimg.com/736x/83/87/03/8387034f198f89c629f99f19c5c7849e.jpg" class="w-72 h-72 rounded-[50px] shadow-2xl border-8 border-white object-cover rotate-2 transition-all duration-500">
+                    <img id="display-bidan-photo" src="https://ui-avatars.com/api/?name=Yunita&background=f06292&color=fff&size=512" class="w-72 h-72 rounded-[50px] shadow-2xl border-8 border-white object-cover rotate-2 transition-all duration-500">
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 bg-slate-50">
+            <div class="container mx-auto px-6 text-center">
+                <h3 class="text-3xl font-black text-slate-800 mb-2 uppercase italic">Bukti Pelayanan</h3>
+                <div class="w-16 h-1.5 bg-pink-500 mx-auto rounded-full mb-10"></div>
+                <div class="swiper mySwiper">
+                    <div class="swiper-wrapper" id="slider-wrapper"></div>
+                    <div class="swiper-pagination"></div>
                 </div>
             </div>
         </section>
 
         <section id="layanan-section" class="py-20 bg-white text-center">
             <div class="container mx-auto px-6">
-                <h3 class="text-3xl font-black text-slate-900 mb-2 uppercase italic tracking-tighter">Daftar Layanan Kami</h3>
-                <div class="w-16 h-1.5 bg-pink-500 mx-auto rounded-full mb-12 shadow-sm"></div>
+                <h3 class="text-3xl font-black text-slate-900 mb-12 uppercase italic">Daftar Jasa Pelayanan</h3>
                 <div id="service-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
             </div>
         </section>
 
-        <section id="jadwal-sibuk" class="py-16 bg-slate-900 text-white text-center">
-            <div class="container mx-auto px-6 max-w-4xl">
-                <h3 class="text-xl font-black italic uppercase tracking-widest text-pink-400 mb-6 underline decoration-pink-500 underline-offset-8">Jadwal Terisi (⛔)</h3>
+        <section id="jadwal-sibuk" class="py-16 bg-slate-900 text-white">
+            <div class="container mx-auto px-6 max-w-4xl text-center">
+                <h3 class="text-xl font-black italic uppercase tracking-widest text-pink-400 mb-6 underline underline-offset-8">Jadwal Sudah Terisi (⛔)</h3>
                 <div id="busy-slots" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-80 overflow-y-auto scrollbar-hide p-2 text-left"></div>
             </div>
         </section>
 
         <section id="booking-section" class="py-24 bg-slate-50 border-t border-pink-100">
             <div class="container mx-auto px-6 max-w-xl text-center">
-                <h3 class="text-4xl font-black text-slate-800 italic uppercase tracking-tighter mb-10">Formulir Reservasi</h3>
+                <h3 class="text-4xl font-black text-slate-800 italic uppercase tracking-tighter mb-10">Form Reservasi</h3>
                 <form id="formBooking" class="bg-white p-8 md:p-10 rounded-[3rem] shadow-2xl border border-pink-50 space-y-5 text-left">
                     <input type="text" id="p-name" placeholder="Nama Lengkap Pasien" required class="w-full p-4 rounded-2xl border-2 border-slate-50 outline-none font-bold shadow-sm">
                     <input type="tel" id="p-phone" placeholder="Nomor WhatsApp (628...)" required class="w-full p-4 rounded-2xl border-2 border-slate-50 outline-none font-bold shadow-sm">
                     <textarea id="p-address" placeholder="Alamat Lengkap Jemput..." required class="w-full p-4 rounded-2xl border-2 border-slate-100 outline-none font-semibold h-20 shadow-sm bg-slate-50"></textarea>
                     <select id="p-svc" required class="w-full p-4 rounded-2xl border-2 border-slate-50 bg-white outline-none font-bold shadow-sm"></select>
-                    <input type="datetime-local" id="p-datetime" required class="w-full p-4 rounded-2xl border-2 border-slate-50 bg-white outline-none font-bold shadow-sm">
-                    <textarea id="p-keluhan" placeholder="Keluhan / Gejala..." class="w-full p-4 rounded-2xl border-2 border-slate-100 outline-none font-semibold h-20 shadow-sm bg-slate-50"></textarea>
-                    
+                    <input type="datetime-local" id="p-datetime" required class="w-full p-4 rounded-2xl border-2 border-slate-50 bg-white outline-none font-bold shadow-sm font-mono">
+                    <textarea id="p-keluhan" placeholder="Keluhan / Pesan Bunda..." class="w-full p-4 rounded-2xl border-2 border-slate-100 outline-none font-semibold h-20 shadow-sm bg-slate-50"></textarea>
                     <div class="bg-pink-50 p-5 rounded-2xl border-2 border-dashed border-pink-200 flex justify-between items-center">
-                        <span class="font-black text-pink-600 uppercase text-xs">Total Estimasi:</span>
-                        <span id="display-price" class="text-2xl font-black text-indigo-600 font-mono italic leading-none">Rp 0</span>
+                        <span class="font-black text-pink-600 uppercase text-[10px] tracking-widest">Estimasi Biaya:</span>
+                        <span id="display-price" class="text-2xl font-black text-indigo-600 font-mono italic">Rp 0</span>
                     </div>
-                    <button type="submit" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-lg shadow-xl uppercase tracking-widest active:scale-95 transition">KIRIM BOOKING JADWAL</button>
+                    <button type="submit" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-lg shadow-xl uppercase tracking-widest active:scale-95 transition">KIRIM RESERVASI JADWAL</button>
                 </form>
             </div>
         </section>
@@ -88,163 +127,125 @@
 
     <div id="view-admin" class="hidden min-h-screen bg-slate-100">
         <nav class="bg-slate-900 text-white p-6 shadow-xl flex justify-between items-center sticky top-0 z-[60]">
-            <h1 class="font-black italic text-xl text-pink-500 uppercase tracking-tighter">ADMIN PANEL</h1>
-            <div class="flex gap-4 items-center">
-                <button onclick="showPage('adm-dash')" class="text-[10px] font-black uppercase hover:text-pink-400">Request</button>
-                <button onclick="showPage('adm-price')" class="text-[10px] font-black uppercase hover:text-pink-400">Jasa</button>
-                <button onclick="showPage('adm-setting')" class="text-[10px] font-black uppercase hover:text-pink-400 text-emerald-400 italic">Setelan</button>
-                <button onclick="location.reload()" class="bg-red-600 px-4 py-1.5 rounded-lg text-[10px] font-black">LOGOUT</button>
+            <h1 class="font-black italic text-xl text-pink-500 uppercase tracking-tighter uppercase">Admin Panel</h1>
+            <div class="flex gap-4 items-center uppercase">
+                <button onclick="showPage('adm-dash')" class="text-[10px] font-black hover:text-pink-400">Request</button>
+                <button onclick="showPage('adm-price')" class="text-[10px] font-black hover:text-pink-400">Jasa</button>
+                <button onclick="showPage('adm-setting')" class="text-[10px] font-black hover:text-pink-400 italic">Setelan</button>
+                <button onclick="showPage('adm-fin')" class="text-[10px] font-black text-emerald-400 italic underline">Keuangan</button>
+                <button onclick="location.reload()" class="bg-red-600 px-4 py-1.5 rounded-lg text-[10px] font-black tracking-widest">LOGOUT</button>
             </div>
         </nav>
 
         <div class="container mx-auto p-6">
             <div id="adm-dash" class="adm-section">
-                <div class="bg-white rounded-3xl shadow-sm border overflow-hidden">
-                    <table class="w-full text-left">
-                        <thead><tr class="bg-slate-50 text-[10px] text-slate-400 font-black uppercase border-b"><th class="p-6">Pasien / Alamat</th><th class="p-6">Layanan</th><th class="p-6">Jadwal</th><th class="p-6 text-center">Aksi</th></tr></thead>
-                        <tbody id="list-adm-booking" class="divide-y divide-slate-100 text-sm font-medium"></tbody>
+                <div class="bg-white rounded-3xl shadow-sm border overflow-hidden overflow-x-auto">
+                    <table class="w-full text-left font-medium">
+                        <thead><tr class="bg-slate-50 text-[10px] text-slate-400 font-black uppercase border-b"><th class="p-6">Pasien / Alamat</th><th class="p-6 text-center">Layanan</th><th class="p-6">Jadwal</th><th class="p-6 text-center">Aksi</th></tr></thead>
+                        <tbody id="list-adm-booking" class="divide-y divide-slate-100 text-sm"></tbody>
                     </table>
                 </div>
             </div>
 
             <div id="adm-price" class="adm-section hidden">
-                <button onclick="addServicePrompt()" class="mb-8 bg-indigo-600 text-white px-10 py-3 rounded-full font-bold shadow-xl active:scale-95 transition uppercase tracking-widest">+ Jasa Baru</button>
+                <button onclick="addServicePrompt()" class="mb-8 bg-indigo-600 text-white px-10 py-3 rounded-full font-black shadow-xl uppercase text-xs tracking-widest transition active:scale-95">+ Tambah Jasa Baru</button>
                 <div id="list-adm-service" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
             </div>
 
+            <div id="adm-fin" class="adm-section hidden space-y-10">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="stat-card bg-gradient-to-br from-indigo-600 to-blue-500">
+                        <div><p class="text-[10px] uppercase font-black tracking-widest opacity-60">Total Omzet (ACC)</p><h3 id="adm-total-omzet" class="text-3xl font-black font-mono">Rp 0</h3></div>
+                        <i class="fas fa-wallet text-3xl opacity-20 self-end"></i>
+                    </div>
+                    <div class="stat-card bg-gradient-to-br from-pink-600 to-rose-400">
+                        <div><p class="text-[10px] uppercase font-black tracking-widest opacity-60">Pasien Selesai</p><h3 id="adm-total-pasien" class="text-5xl font-black">0</h3></div>
+                        <i class="fas fa-user-check text-3xl opacity-20 self-end"></i>
+                    </div>
+                    <div class="stat-card bg-gradient-to-br from-amber-500 to-orange-400">
+                        <div><p class="text-[10px] uppercase font-black tracking-widest opacity-60">Avg / Kunjungan</p><h3 id="adm-avg-income" class="text-2xl font-black font-mono">Rp 0</h3></div>
+                        <i class="fas fa-chart-line text-3xl opacity-20 self-end"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-sm border p-8"><h4 class="font-black text-slate-800 uppercase text-xs tracking-widest mb-6 italic"><i class="fas fa-history text-pink-500 mr-2"></i> Riwayat Masuk</h4><div id="list-adm-finance" class="space-y-4 font-mono text-sm"></div></div>
+            </div>
+
             <div id="adm-setting" class="adm-section hidden">
-                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border max-w-lg mx-auto space-y-8">
-                    
-                    <div>
-                        <h3 class="font-black uppercase text-pink-500 italic tracking-tighter mb-4">Update Foto Profil Bidan</h3>
-                        <div class="flex items-center gap-4">
-                            <img id="adm-preview-photo" src="https://ui-avatars.com/api/?name=Bidan" class="w-20 h-20 rounded-2xl object-cover border-2 border-pink-100">
-                            <input type="file" id="upload-photo" accept="image/*" class="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-black file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100 cursor-pointer">
-                        </div>
-                    </div>
-
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border max-w-2xl mx-auto space-y-8">
+                    <div><h3 class="font-black uppercase text-pink-500 italic mb-4">Foto Profil Bidan</h3><div class="flex items-center gap-4"><img id="adm-preview-photo" src="" class="w-20 h-20 rounded-2xl object-cover border-2 border-pink-100"><input type="file" id="upload-photo" accept="image/*" class="text-xs"></div></div>
                     <hr>
-
-                    <h3 class="font-black uppercase text-indigo-500 italic tracking-tighter">Setelan Alamat & Nomor WA</h3>
-                    <div class="space-y-4">
-                        <textarea id="adm-bidan-address" placeholder="Tulis alamat praktek..." class="w-full p-4 rounded-2xl border-2 border-slate-100 outline-none font-bold text-sm h-24 shadow-inner bg-slate-50"></textarea>
-                        <input type="text" id="adm-phone-list" placeholder="628xxx,628xxx" class="w-full p-4 rounded-2xl border-2 border-slate-100 outline-none font-mono text-sm shadow-inner bg-slate-50">
-                        <button onclick="saveAdminSettings()" id="btn-save-settings" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-black shadow-lg uppercase tracking-widest">SIMPAN SEMUA SETELAN</button>
-                    </div>
+                    <div><h3 class="font-black uppercase text-indigo-500 italic mb-4">Galeri Pelayanan</h3><input type="file" id="upload-gallery" accept="image/*" class="text-xs mb-4"><div id="admin-gallery-list" class="grid grid-cols-4 gap-2"></div></div>
+                    <hr>
+                    <div class="space-y-4"><h3 class="font-black uppercase text-slate-700 italic">Setelan Alamat & WA Laporan</h3><textarea id="adm-bidan-address" placeholder="Alamat praktek..." class="w-full p-4 rounded-2xl border-2 border-slate-100 outline-none font-bold text-sm h-24 shadow-inner bg-slate-50"></textarea><input type="text" id="adm-phone-list" placeholder="628xxx,628xxx" class="w-full p-4 rounded-2xl border-2 border-slate-100 outline-none font-mono text-sm shadow-inner bg-slate-50"><button onclick="saveAdminSettings()" id="btn-save-settings" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-black shadow-lg uppercase tracking-widest transition active:scale-95">SIMPAN SETELAN</button></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="modal-crop" class="fixed inset-0 z-[200] hidden flex flex-col items-center justify-center p-4">
-        <div class="bg-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl">
-            <div class="p-4 bg-slate-900 text-white font-black uppercase text-center text-xs tracking-widest">Potong Foto Profil</div>
-            <div class="p-4">
-                <img id="image-to-crop" class="max-w-full">
-            </div>
-            <div class="p-4 flex gap-2">
-                <button onclick="closeCrop()" class="flex-grow py-3 text-slate-400 font-bold">Batal</button>
-                <button onclick="doCrop()" class="flex-grow py-3 bg-pink-500 text-white rounded-xl font-black shadow-lg">Terapkan & Potong</button>
-            </div>
-        </div>
-    </div>
+    <div id="modal-crop" class="fixed inset-0 z-[200] hidden flex flex-col items-center justify-center p-4"><div class="bg-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl"><div class="p-4 bg-slate-900 text-white font-black uppercase text-center text-xs">Potong Foto</div><div class="p-4"><img id="image-to-crop" class="max-w-full"></div><div class="p-4 flex gap-2"><button onclick="closeCrop()" class="flex-grow py-3 text-slate-400 font-bold uppercase text-xs">Batal</button><button onclick="doCrop()" class="flex-grow py-3 bg-pink-500 text-white rounded-xl font-black shadow-lg uppercase text-xs">Potong</button></div></div></div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, query, orderBy, setDoc, getDoc } 
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, query, orderBy, setDoc, getDoc, arrayUnion, arrayRemove } 
         from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDKdZVb-Wpan2sUB7twTk5z_lypbxVyE6A",
-            authDomain: "reservasi-5d4d5.firebaseapp.com",
-            projectId: "reservasi-5d4d5",
-            storageBucket: "reservasi-5d4d5.firebasestorage.app",
-            messagingSenderId: "1075811057027",
-            appId: "1:1075811057027:web:207844229daec45c298ab6",
-            measurementId: "G-2P0784L94E"
-        };
+        const firebaseConfig = { apiKey: "AIzaSyDKdZVb-Wpan2sUB7twTk5z_lypbxVyE6A", authDomain: "reservasi-5d4d5.firebaseapp.com", projectId: "reservasi-5d4d5", storageBucket: "reservasi-5d4d5.firebasestorage.app", messagingSenderId: "1075811057027", appId: "1:1075811057027:web:207844229daec45c298ab6", measurementId: "G-2P0784L94E" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app); const fonnteToken = 'aTDaKXxuxrDexjVCajGd';
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const fonnteToken = 'aTDaKXxuxrDexjVCajGd';
+        // --- CHAT WIDGET LOGIC (NEW) ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('chat-widget').classList.add('show');
+                setTimeout(() => { toggleChatBubble(); }, 1500); // Muncul otomatis setelah 1.5 detik widget nampil
+            }, 3000); // Muncul setelah 3 detik web dibuka
+        });
+        window.toggleChatBubble = () => { document.getElementById('chat-bubble').classList.toggle('hidden'); document.getElementById('notif-badge').classList.add('hidden'); };
+        window.closeChatWidget = () => { document.getElementById('chat-bubble').classList.add('hidden'); };
+
+        // --- SWIPER INIT ---
+        const swiper = new Swiper(".mySwiper", { effect: "coverflow", grabCursor: true, centeredSlides: true, slidesPerView: "auto", coverflowEffect: { rotate: 50, stretch: 0, depth: 100, modifier: 1, slideShadows: true }, pagination: { el: ".swiper-pagination" }, autoplay: { delay: 3000 } });
 
         // --- AUTH & NAV ---
         window.loginAdmin = () => { if(prompt("PIN ADMIN:") === "1234") { document.getElementById('view-pasien').classList.add('hidden'); document.getElementById('view-admin').classList.remove('hidden'); } };
         window.showPage = (id) => { document.querySelectorAll('.adm-section').forEach(s => s.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); };
 
-        // --- FITUR CROPPING & UPLOAD FOTO ---
-        let cropper;
-        const uploadPhoto = document.getElementById('upload-photo');
-        const imageToCrop = document.getElementById('image-to-crop');
-        const modalCrop = document.getElementById('modal-crop');
-
-        uploadPhoto.addEventListener('change', function(e) {
-            const files = e.target.files;
-            if (files && files.length > 0) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    imageToCrop.src = event.target.result;
-                    modalCrop.classList.remove('hidden');
-                    if (cropper) cropper.destroy();
-                    cropper = new Cropper(imageToCrop, {
-                        aspectRatio: 1, // Pas Kotak
-                        viewMode: 1
-                    });
-                };
-                reader.readAsDataURL(files[0]);
-            }
-        });
-
-        window.closeCrop = () => { modalCrop.classList.add('hidden'); uploadPhoto.value = ''; };
-        
-        window.doCrop = () => {
-            const canvas = cropper.getCroppedCanvas({ width: 512, height: 512 });
-            const base64Image = canvas.toDataURL('image/jpeg', 0.7); // Kompres agar tidak terlalu berat
-            document.getElementById('adm-preview-photo').src = base64Image;
-            window.finalPhoto = base64Image; // Simpan di memori sementara
+        // --- CROPPING ---
+        let cropper; let cropTarget = 'profile';
+        const handleUpload = (e, target) => { const f = e.target.files; cropTarget = target; if (f && f.length > 0) { const r = new FileReader(); r.onload = (ev) => { document.getElementById('image-to-crop').src = ev.target.result; document.getElementById('modal-crop').classList.remove('hidden'); if(cropper) cropper.destroy(); cropper = new Cropper(document.getElementById('image-to-crop'), { aspectRatio: 1, viewMode: 1 }); }; r.readAsDataURL(f[0]); } };
+        document.getElementById('upload-photo').addEventListener('change', (e) => handleUpload(e, 'profile'));
+        document.getElementById('upload-gallery').addEventListener('change', (e) => handleUpload(e, 'gallery'));
+        window.closeCrop = () => { document.getElementById('modal-crop').classList.add('hidden'); };
+        window.doCrop = async () => {
+            const canvas = cropper.getCroppedCanvas({ width: 512, height: 512 }); const base64 = canvas.toDataURL('image/jpeg', 0.6);
+            if(cropTarget === 'profile') { document.getElementById('adm-preview-photo').src = base64; window.finalPhoto = base64; }
+            else { await updateDoc(doc(db, "settings", "notifications"), { gallery: arrayUnion(base64) }); alert("Galeri ditambahkan!"); }
             closeCrop();
         };
 
-        // --- SETTINGS REALTIME (ALAMAT & FOTO) ---
+        // --- SETTINGS REALTIME ---
         onSnapshot(doc(db, "settings", "notifications"), (ds) => {
             if(ds.exists()) {
-                const data = ds.data();
-                document.getElementById('adm-phone-list').value = data.numbers || '';
-                document.getElementById('adm-bidan-address').value = data.address || '';
-                document.getElementById('display-bidan-address').innerText = data.address || 'Alamat praktek belum diatur.';
-                
-                if(data.photo) {
-                    document.getElementById('display-bidan-photo').src = data.photo;
-                    document.getElementById('adm-preview-photo').src = data.photo;
-                    window.finalPhoto = data.photo;
-                }
+                const d = ds.data(); document.getElementById('adm-phone-list').value = d.numbers || ''; document.getElementById('adm-bidan-address').value = d.address || ''; document.getElementById('display-bidan-address').innerText = d.address || 'Alamat praktek...';
+                if(d.photo) { document.getElementById('display-bidan-photo').src = d.photo; document.getElementById('adm-preview-photo').src = d.photo; window.finalPhoto = d.photo; }
+                document.getElementById('slider-wrapper').innerHTML = (d.gallery || []).map(img => `<div class="swiper-slide"><img src="${img}" class="w-full h-full object-cover"></div>`).join('');
+                swiper.update();
+                document.getElementById('admin-gallery-list').innerHTML = (d.gallery || []).map(img => `<div class="relative"><img src="${img}" class="w-full aspect-square object-cover rounded-lg border"><button onclick="delGal('${img}')" class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-[8px] flex items-center justify-center shadow-lg"><i class="fas fa-times"></i></button></div>`).join('');
+                // Update WA Chat Link (Nomor Pertama di list)
+                const mainNum = (d.numbers || '').split(',')[0];
+                document.getElementById('wa-direct-link').href = `https://wa.me/${mainNum}?text=Halo%20Bidan%20Yunita,%20saya%20mau%20tanya%20layanan%20homecare%20Bunda.`;
             }
         });
+        window.delGal = async (img) => { if(confirm('Hapus foto?')) await updateDoc(doc(db, "settings", "notifications"), { gallery: arrayRemove(img) }); };
+        window.saveAdminSettings = async () => { try { await setDoc(doc(db, "settings", "notifications"), { numbers: document.getElementById('adm-phone-list').value, address: document.getElementById('adm-bidan-address').value, photo: window.finalPhoto || '', gallery: (await getDoc(doc(db, "settings", "notifications"))).data()?.gallery || [] }, {merge:true}); alert("Setting Tersimpan!"); } catch(e) {alert(e.message)} };
 
-        window.saveAdminSettings = async () => {
-            const btn = document.getElementById('btn-save-settings');
-            btn.innerText = "MENYIMPAN..."; btn.disabled = true;
-            try {
-                await setDoc(doc(db, "settings", "notifications"), { 
-                    numbers: document.getElementById('adm-phone-list').value, 
-                    address: document.getElementById('adm-bidan-address').value,
-                    photo: window.finalPhoto || '' 
-                });
-                alert("Pengaturan & Foto Berhasil Disimpan! 🤱✨");
-            } catch (e) { alert("Error: " + e.message); }
-            btn.innerText = "SIMPAN SEMUA SETELAN"; btn.disabled = false;
-        };
-
-        // --- SERVICES ---
+        // --- SERVICES & BOOKINGS ---
         const colors = ['bg-pink-500', 'bg-indigo-500', 'bg-emerald-500', 'bg-amber-500', 'bg-sky-500'];
         onSnapshot(collection(db, "services"), (snap) => {
             const grid = document.getElementById('service-grid'); const sel = document.getElementById('p-svc'); const listAdm = document.getElementById('list-adm-service');
             grid.innerHTML = ''; sel.innerHTML = '<option value="" disabled selected data-price="0">Pilih Layanan</option>'; listAdm.innerHTML = '';
-            let i = 0;
-            snap.forEach(d => {
-                const s = d.data(); const nom = parseInt(s.price).toLocaleString('id-ID');
-                const bgColor = colors[i % colors.length];
-                grid.innerHTML += `<div class="bg-white p-8 rounded-[2.5rem] border-2 border-slate-50 shadow-sm text-center group transition"><div class="w-14 h-14 ${bgColor} rounded-2xl mx-auto flex items-center justify-center text-white mb-4"><i class="fas fa-hand-holding-medical"></i></div><h4 class="font-black text-slate-800 text-[11px] uppercase tracking-tighter leading-tight">${s.name}</h4><p class="text-pink-500 font-mono font-black mt-1 italic text-lg underline decoration-pink-100">Rp ${nom}</p></div>`;
+            let i = 0; snap.forEach(d => {
+                const s = d.data(); const nom = parseInt(s.price).toLocaleString('id-ID'); const bgColor = colors[i % colors.length];
+                grid.innerHTML += `<div class="bg-slate-50 p-8 rounded-[2.5rem] border-2 border-transparent hover:border-pink-300 hover:bg-white transition-all shadow-sm group text-center"><div class="w-14 h-14 ${bgColor} rounded-2xl mx-auto flex items-center justify-center text-white mb-4"><i class="fas fa-hand-holding-medical"></i></div><h4 class="font-black text-slate-800 text-[11px] uppercase tracking-tighter leading-tight">${s.name}</h4><p class="text-pink-500 font-mono font-black mt-1 italic">Rp ${nom}</p></div>`;
                 sel.innerHTML += `<option value="${s.name}" data-price="${s.price}">${s.name}</option>`;
                 listAdm.innerHTML += `<div class="bg-white p-6 rounded-3xl border-l-8 border-l-indigo-600 flex justify-between shadow-sm items-center"><div><p class="font-black text-[10px] uppercase text-slate-400 tracking-widest">${s.name}</p><p class="text-emerald-500 font-mono font-black italic">Rp ${nom}</p></div><button onclick="delSvc('${d.id}')" class="text-slate-300 hover:text-red-500 transition-all"><i class="fas fa-trash-alt text-xl"></i></button></div>`;
                 i++;
@@ -254,45 +255,39 @@
         window.addServicePrompt = async () => { const n = prompt("Jasa:"); const p = prompt("Harga:"); if(n && p) await addDoc(collection(db, "services"), { name:n, price:parseInt(p) }); };
         window.delSvc = async (id) => { if(confirm('Hapus?')) await deleteDoc(doc(db, "services", id)); };
 
-        // --- BOOKINGS ---
         onSnapshot(query(collection(db, "bookings"), orderBy("timestamp", "desc")), (snap) => {
-            const listAdm = document.getElementById('list-adm-booking'); const busyList = document.getElementById('busy-slots');
-            listAdm.innerHTML = ''; busyList.innerHTML = '';
+            const listAdm = document.getElementById('list-adm-booking'); const listFin = document.getElementById('list-adm-finance'); const busyList = document.getElementById('busy-slots');
+            let total = 0; let count = 0; listAdm.innerHTML = ''; listFin.innerHTML = ''; busyList.innerHTML = '';
             snap.forEach(ds => {
-                const b = ds.data(); const id = ds.id;
-                const d = new Date(b.date); const read = d.toLocaleString('id-ID', { weekday:'long', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+                const b = ds.data(); const id = ds.id; const d = new Date(b.date); const read = d.toLocaleString('id-ID', { weekday:'long', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
                 if(b.status === 'success') {
-                    busyList.innerHTML += `<div class="bg-white/10 p-5 rounded-[1.5rem] border border-white/20 flex items-center gap-4"> <div class="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center font-black shadow-lg text-white">⛔</div> <div><p class="font-black leading-tight uppercase text-[10px] opacity-70">Terisi</p><p class="text-xs text-pink-200 font-bold">${read}</p></div></div>`;
+                    total += (b.price || 0); count++;
+                    busyList.innerHTML += `<div class="bg-white/10 p-5 rounded-[1.5rem] border border-white/20 flex items-center gap-4"> <div class="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center font-black shadow-lg">⛔</div> <div><p class="font-black uppercase text-[10px] opacity-70">Terisi</p><p class="text-xs text-pink-200 font-bold font-mono">${read}</p></div></div>`;
+                    listFin.innerHTML += `<div class="flex justify-between items-center bg-slate-50 p-4 rounded-2xl border-l-4 border-emerald-500 shadow-sm"><div><p class="font-black text-slate-700 uppercase text-[10px]">${b.name}</p><p class="text-[10px] text-slate-400 font-bold">${read}</p></div><div class="text-emerald-600 font-black font-mono tracking-tighter">Rp ${b.price?.toLocaleString('id-ID')}</div></div>`;
                 }
-                listAdm.innerHTML += `<tr><td class="p-6"><span class="font-black uppercase tracking-tighter text-slate-800 italic underline decoration-pink-200 underline-offset-4">${b.name}</span><br><span class="text-[10px] text-slate-400 font-bold italic leading-none">${b.address}</span></td><td class="p-6 text-xs font-black text-indigo-500 italic uppercase text-center">${b.svc}</td><td class="p-6 font-bold text-slate-500 text-xs">${read}</td><td class="p-6 text-center"><div class="flex items-center justify-center gap-3">${b.status !== 'success' ? `<button onclick="accAction('${id}', ${JSON.stringify(b).replace(/"/g, '&quot;')})" class="bg-emerald-500 text-white px-5 py-2 rounded-full text-[10px] font-black uppercase shadow-lg">ACC</button>` : `<span class="text-emerald-500 font-black text-[10px]"><i class="fas fa-check-double mr-1"></i>SUCCESS</span>`}<button onclick="delBooking('${id}')" class="text-slate-300 hover:text-red-500 transition-all"><i class="fas fa-trash-alt text-lg"></i></button></div></td></tr>`;
+                listAdm.innerHTML += `<tr><td class="p-6"><span class="font-black uppercase tracking-tighter text-slate-800 decoration-pink-200 underline leading-none">${b.name}</span><br><span class="text-[10px] text-slate-400 font-bold italic leading-none">${b.address}</span></td><td class="p-6 text-[10px] font-black text-indigo-500 italic uppercase text-center">${b.svc}</td><td class="p-6 font-bold text-slate-500 text-xs">${read}</td><td class="p-6 text-center"><div class="flex items-center justify-center gap-3">${b.status !== 'success' ? `<button onclick="accAction('${id}', ${JSON.stringify(b).replace(/"/g, '&quot;')})" class="bg-emerald-500 text-white px-5 py-2 rounded-full text-[10px] font-black shadow-lg uppercase transition active:scale-95">ACC</button>` : `<span class="text-emerald-500 font-black text-[10px] tracking-widest"><i class="fas fa-check-double mr-1"></i>SUCCESS</span>`}<button onclick="delBooking('${id}')" class="text-slate-300 hover:text-red-500 transition-all"><i class="fas fa-trash-alt text-lg"></i></button></div></td></tr>`;
             });
-            if(busyList.innerHTML === '') busyList.innerHTML = '<div class="text-slate-500 italic text-center col-span-full py-10">Belum ada jadwal terisi...</div>';
+            document.getElementById('adm-total-omzet').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+            document.getElementById('adm-total-pasien').innerText = count;
+            document.getElementById('adm-avg-income').innerText = `Rp ${count ? Math.round(total/count).toLocaleString('id-ID') : 0}`;
+            if(busyList.innerHTML === '') busyList.innerHTML = '<div class="text-slate-500 italic text-center col-span-full py-10 text-sm italic">Belum ada jadwal terisi...</div>';
         });
         window.delBooking = async (id) => { if(confirm('Hapus reservasi?')) await deleteDoc(doc(db, "bookings", id)); };
 
-        // --- SUBMIT BOOKING ---
+        // --- SUBMIT & ACC ---
         document.getElementById('formBooking').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const selSvc = document.getElementById('p-svc');
-            const data = {
-                name: document.getElementById('p-name').value, phone: document.getElementById('p-phone').value, address: document.getElementById('p-address').value,
-                svc: selSvc.value, price: parseInt(selSvc.options[selSvc.selectedIndex].getAttribute('data-price')),
-                date: document.getElementById('p-datetime').value, keluhan: document.getElementById('p-keluhan').value,
-                status: 'pending', timestamp: new Date()
-            };
+            e.preventDefault(); const selSvc = document.getElementById('p-svc');
+            const data = { name: document.getElementById('p-name').value, phone: document.getElementById('p-phone').value, address: document.getElementById('p-address').value, svc: selSvc.value, price: parseInt(selSvc.options[selSvc.selectedIndex].getAttribute('data-price')), date: document.getElementById('p-datetime').value, keluhan: document.getElementById('p-keluhan').value, status: 'pending', timestamp: new Date() };
             try {
                 await addDoc(collection(db, "bookings"), data);
                 const ds = await getDoc(doc(db, "settings", "notifications"));
                 const d = new Date(data.date); const readDate = d.toLocaleString('id-ID', { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' });
-                const pesanAdm = `📢 *LAPORAN BOOKING BARU*\n\n1. Nama: ${data.name}\n2. Alamat: ${data.address}\n3. Jenis Jasa: ${data.svc}\n4. Harga: Rp ${data.price.toLocaleString('id-ID')}\n\n📅 Jadwal: ${readDate}\n📝 Keluhan: ${data.keluhan || '-'}`;
-                if(ds.exists() && ds.data().numbers) {
-                    await fetch('https://api.fonnte.com/send', { method:'POST', headers:{'Authorization':fonnteToken}, body:new URLSearchParams({'target':ds.data().numbers, 'message':pesanAdm}) });
-                }
-                alert("BERHASIL! ✅ Reservasi terkirim."); e.target.reset(); document.getElementById('display-price').innerText = "Rp 0";
-            } catch (err) { alert(err.message); }
+                const pesanAdm = `📢 *LAPORAN BOOKING BARU*\n\nNama: ${data.name}\n2. Alamat: ${data.address}\n3. Jenis Jasa: ${data.svc}\n4. Harga: Rp ${data.price.toLocaleString('id-ID')}\n\n📅 Jadwal: ${readDate}\n📝 Keluhan: ${data.keluhan || '-'}`;
+                if(ds.exists() && ds.data().numbers) await fetch('https://api.fonnte.com/send', { method:'POST', headers:{'Authorization':fonnteToken}, body:new URLSearchParams({'target':ds.data().numbers, 'message':pesanAdm}) });
+                alert("BERHASIL! ✅ Laporan terkirim."); e.target.reset(); document.getElementById('display-price').innerText = "Rp 0";
+            } catch (err) { alert("Error: " + err.message); }
         });
 
-        // --- ACC & WA KONFIRMASI ---
         window.accAction = async (id, b) => {
             try {
                 await updateDoc(doc(db, "bookings", id), { status: 'success' });
@@ -300,7 +295,7 @@
                 const jam = d.toLocaleString('id-ID', { hour:'2-digit', minute:'2-digit' }) + ' WIB';
                 const msg = `*[RESERVASI HOMECARE BIDAN YUNITA]* 🤱✨\n\nHalo Dek *${b.name}*,\nJadwal kunjungan homecare sudah kami catat ya. Berikut detailnya:\n\n📅 Hari/Tgl: ${tgl}\n⏰ Jam: ${jam}\n🏥 Layanan: ${b.svc}\n📍 Lokasi: ${b.address}\n\nCatatan Penting:\n💌 Mohon siapkan perlengkapan yang diperlukan (misal: handuk/alas bayi).\n⚠️ Jika ada keluhan tertentu (demam, ruam, dsb), mohon kabari kami segera ya Bun.\n\nSampai bertemu di rumah, Bunda! Sehat selalu bersama si kecil. ❤️`;
                 await fetch('https://api.fonnte.com/send', { method:'POST', headers:{'Authorization':fonnteToken}, body:new URLSearchParams({'target':b.phone.replace(/\D/g, ''), 'message':msg, 'countryCode':'62'}) });
-                alert("Booking Berhasil Disetujui! ✅");
+                alert("Booking Disetujui! ✅");
             } catch (err) { alert(err.message); }
         };
     </script>
